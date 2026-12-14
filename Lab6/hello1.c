@@ -8,7 +8,7 @@
 #include "hello1.h"
 
 MODULE_AUTHOR("Stanislav Haponenko <gaponenkostas@gmail.com>");
-MODULE_DESCRIPTION("Lab 5: Module hello1 (list management and time measurement)");
+MODULE_DESCRIPTION("Lab 6: Module hello1 (forced kmalloc NULL pointer dereference)");
 MODULE_LICENSE("Dual BSD/GPL");
 
 struct hello_entry {
@@ -18,19 +18,20 @@ struct hello_entry {
 };
 
 static LIST_HEAD(hello_list);
+static unsigned int call_count;
 
 void print_hello(void)
 {
 	struct hello_entry *entry;
 
-	entry = kmalloc(sizeof(*entry), GFP_KERNEL);
-	if (!entry) {
-		pr_err("hello1: Failed to allocate memory for list entry\n");
-		return;
-	}
+	call_count++;
+	if (call_count == 5)
+		entry = NULL;
+	else
+		entry = kmalloc(sizeof(*entry), GFP_KERNEL);
 
 	entry->time_before = ktime_get();
-	pr_info("Hello, world!\n");
+	pr_info("Hello, world! (call #%u)\n", call_count);
 	entry->time_after = ktime_get();
 
 	list_add_tail(&entry->list, &hello_list);
